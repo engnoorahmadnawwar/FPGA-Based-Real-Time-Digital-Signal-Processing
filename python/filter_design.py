@@ -30,7 +30,10 @@ noisy_signal = clean_signal + noise
 # 3. DESIGN FIR LOW PASS FILTER
 # =====================================
 
-num_taps = 51
+num_taps = int(input("Enter number of filter taps (odd number): "))
+
+if num_taps <= 0 or num_taps % 2 == 0:
+    raise ValueError("Number of taps must be a positive odd number.")
 cutoff_frequency = float(input("Enter cutoff frequency (Hz): "))
 
 if not 0 < cutoff_frequency < fs / 2:
@@ -105,7 +108,10 @@ plt.axvline(
 )
 
 plt.legend()
-plt.title("FIR Frequency Response")
+plt.title(
+    f"FIR Frequency Response "
+    f"(Cutoff = {cutoff_frequency} Hz, Taps = {num_taps})"
+)
 plt.xlabel("Frequency (Hz)")
 plt.ylabel("Magnitude (dB)")
 plt.xlim(0, 100)
