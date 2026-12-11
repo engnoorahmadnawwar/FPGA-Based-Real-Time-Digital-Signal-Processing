@@ -163,3 +163,22 @@ Computer Engineering Student
 ## Project Status
 
 Functional VHDL simulation and Python fixed-point verification completed.
+## Results and Visualizations
+
+### 1. Input Signal and Noise
+
+This figure illustrates the original clean signal and the noisy signal after adding Gaussian noise.
+
+![Input Signal Comparison](results/input_signal_comparison.png)
+
+### 2. FIR Filter Output
+
+This figure demonstrates the FIR low-pass filter performance by comparing the filtered output with the original clean signal.
+
+![Filtered Signal Comparison](results/filtered_signal_comparison.png)
+
+### 3. Noisy Signal Visualization
+
+This figure presents the noisy input signal used during the filtering experiment.
+
+![Noisy Signal Output](results/noisy_signal_output.png)
