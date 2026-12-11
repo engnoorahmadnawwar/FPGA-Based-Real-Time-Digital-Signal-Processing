@@ -155,14 +155,6 @@ The waveform files can be inspected using GTKWave.
 - Perform hardware timing analysis.
 - Add a configurable input-valid interface.
 - Test the filter with different signal frequencies and noise levels.
-
-## Author
-
-Computer Engineering Student
-
-## Project Status
-
-Functional VHDL simulation and Python fixed-point verification completed.
 ## Results and Visualizations
 
 ### 1. Input Signal and Noise
@@ -182,3 +174,100 @@ This figure demonstrates the FIR low-pass filter performance by comparing the fi
 This figure presents the noisy input signal used during the filtering experiment.
 
 ![Noisy Signal Output](results/noisy_signal_plot.png)
+## How to Run the Project
+
+### Prerequisites
+
+Make sure the following tools are installed:
+
+- Python 3
+- GHDL (VHDL simulator)
+- GTKWave (optional, for waveform inspection)
+
+Install the required Python libraries:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+### Step 1: Generate FIR Coefficients
+
+Run the following command from the project root directory:
+
+```powershell
+python python/generate_coefficients.py
+```
+
+This generates the fixed-point FIR coefficients and creates the VHDL package `vhdl/fir_coeff_pkg.vhd`.
+
+### Step 2: Generate the Test Signal
+
+```powershell
+python python/generate_test_signal.py
+```
+
+This generates a 5 Hz sine wave, adds Gaussian noise, converts the noisy samples into Q2.14 format, and saves the input files in the `results/` directory.
+
+### Step 3: Compile and Simulate the VHDL Design
+
+Open the MSYS2 UCRT64 terminal and navigate to the project directory.
+
+Compile the VHDL files:
+
+```bash
+ghdl -a --std=08 vhdl/fir_coeff_pkg.vhd
+ghdl -a --std=08 vhdl/fir_filter.vhd
+ghdl -a --std=08 vhdl/fir_noisy_testbench.vhd
+```
+
+Elaborate the testbench:
+
+```bash
+ghdl -e --std=08 fir_noisy_testbench
+```
+
+Run the simulation:
+
+```bash
+ghdl -r --std=08 fir_noisy_testbench --stop-time=11000ns
+```
+
+The simulation processes 1000 input samples and flushes the FIR filter with 50 additional zero samples. The output is saved to:
+
+```text
+results/vhdl_noisy_output.txt
+```
+
+### Step 4: Verify Python and VHDL Results
+
+Return to PowerShell and run:
+
+```powershell
+python python/compare_noisy_results.py
+```
+
+This compares the VHDL output against an independently calculated Python fixed-point reference model.
+
+A successful verification should report:
+
+- Maximum Absolute Error: 0
+- Mean Squared Error: 0.0
+- Mismatched Samples: 0
+
+### Step 5: Analyze Filter Performance
+
+```powershell
+python python/analyze_filter_performance.py
+```
+
+This calculates the input and output Signal-to-Noise Ratio (SNR), evaluates the filtering improvement, and generates comparison plots in the `results/` directory.
+
+**Note:** The simulation and performance results correspond to the deterministic test signal and noise configuration used in this project.
+## Project Status
+
+Functional VHDL simulation and Python fixed-point verification completed.
+## Author
+
+Noorhan Ahmed Fadil Nawwar
+
+
