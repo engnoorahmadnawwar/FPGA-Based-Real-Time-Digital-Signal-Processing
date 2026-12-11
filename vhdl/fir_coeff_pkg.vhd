@@ -1,0 +1,61 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+package fir_coeff_pkg is
+    type coeff_array_t is array (0 to 50) of SIGNED(15 downto 0);
+
+    constant FIR_COEFFS : coeff_array_t := (
+        0 => to_signed(0, 16),
+        1 => to_signed(5, 16),
+        2 => to_signed(13, 16),
+        3 => to_signed(23, 16),
+        4 => to_signed(39, 16),
+        5 => to_signed(61, 16),
+        6 => to_signed(91, 16),
+        7 => to_signed(131, 16),
+        8 => to_signed(180, 16),
+        9 => to_signed(240, 16),
+        10 => to_signed(312, 16),
+        11 => to_signed(393, 16),
+        12 => to_signed(485, 16),
+        13 => to_signed(585, 16),
+        14 => to_signed(691, 16),
+        15 => to_signed(801, 16),
+        16 => to_signed(914, 16),
+        17 => to_signed(1025, 16),
+        18 => to_signed(1133, 16),
+        19 => to_signed(1234, 16),
+        20 => to_signed(1325, 16),
+        21 => to_signed(1403, 16),
+        22 => to_signed(1467, 16),
+        23 => to_signed(1514, 16),
+        24 => to_signed(1543, 16),
+        25 => to_signed(1552, 16),
+        26 => to_signed(1543, 16),
+        27 => to_signed(1514, 16),
+        28 => to_signed(1467, 16),
+        29 => to_signed(1403, 16),
+        30 => to_signed(1325, 16),
+        31 => to_signed(1234, 16),
+        32 => to_signed(1133, 16),
+        33 => to_signed(1025, 16),
+        34 => to_signed(914, 16),
+        35 => to_signed(801, 16),
+        36 => to_signed(691, 16),
+        37 => to_signed(585, 16),
+        38 => to_signed(485, 16),
+        39 => to_signed(393, 16),
+        40 => to_signed(312, 16),
+        41 => to_signed(240, 16),
+        42 => to_signed(180, 16),
+        43 => to_signed(131, 16),
+        44 => to_signed(91, 16),
+        45 => to_signed(61, 16),
+        46 => to_signed(39, 16),
+        47 => to_signed(23, 16),
+        48 => to_signed(13, 16),
+        49 => to_signed(5, 16),
+        50 => to_signed(0, 16)
+    );
+end package fir_coeff_pkg;
