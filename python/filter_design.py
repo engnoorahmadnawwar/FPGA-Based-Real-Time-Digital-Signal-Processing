@@ -31,7 +31,10 @@ noisy_signal = clean_signal + noise
 # =====================================
 
 num_taps = 51
-cutoff_frequency = 20
+cutoff_frequency = float(input("Enter cutoff frequency (Hz): "))
+
+if not 0 < cutoff_frequency < fs / 2:
+    raise ValueError("Cutoff frequency must be between 0 and Nyquist frequency.")
 
 coefficients = firwin(
     num_taps,
@@ -93,6 +96,15 @@ plt.subplot(3, 1, 3)
 plt.plot(frequencies, 20 * np.log10(
     np.maximum(np.abs(response), 1e-10)
 ))
+
+plt.axvline(
+    cutoff_frequency,
+    color="red",
+    linestyle="--",
+    label=f"Cutoff Frequency = {cutoff_frequency} Hz"
+)
+
+plt.legend()
 plt.title("FIR Frequency Response")
 plt.xlabel("Frequency (Hz)")
 plt.ylabel("Magnitude (dB)")
