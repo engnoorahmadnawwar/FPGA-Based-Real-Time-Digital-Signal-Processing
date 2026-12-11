@@ -6,14 +6,19 @@ This project implements and verifies a Finite Impulse Response (FIR) Low-Pass Fi
 
 The main objective is to design a digital filter that reduces noise from sampled signals while preserving the desired signal components.
 
-Python is used to generate test signals, calculate FIR coefficients, prepare user-provided input data, and create fixed-point reference models. VHDL is used to implement the FIR filter and simulate its behavior using GHDL.
+Python is used to generate test signals, calculate FIR coefficients, explore configurable filter parameters, prepare user-provided input data, and create fixed-point reference models. VHDL is used to implement the FIR filter and simulate its behavior using GHDL.
+
+The Python filter design script allows users to interactively configure the number of filter taps and cutoff frequency, validate the selected parameters, and visualize the resulting frequency response.
 
 The project supports both predefined test signals and user-provided signals through CSV or TXT files.
 
 ## Project Objectives
 
 - Generate a clean sine wave and add Gaussian noise.
-- Design a 51-tap FIR Low-Pass Filter.
+- Design and analyze FIR Low-Pass Filters using Python.
+- Allow users to configure the number of filter taps and cutoff frequency in the Python filter design script.
+- Validate filter parameters to ensure valid configurations.
+- Visualize the frequency response and selected cutoff frequency.
 - Convert filter coefficients into fixed-point representation.
 - Implement the FIR filter using VHDL.
 - Simulate the design using GHDL.
@@ -30,13 +35,14 @@ The project supports both predefined test signals and user-provided signals thro
 | Sampling Frequency | 1000 Hz |
 | Input Signal Frequency (Original Test) | 5 Hz |
 | Filter Type | FIR Low-Pass |
-| Cutoff Frequency | 20 Hz |
-| Number of Taps | 51 |
+| VHDL Baseline Cutoff Frequency | 20 Hz |
+| VHDL Baseline Number of Taps | 51 |
+| Python Filter Design | User-configurable |
 | Window Function | Hamming |
 | Input Format | Q2.14 |
 | Coefficient Format | Q1.15 |
 | Accumulator Width | 40 bits |
-| FIR Group Delay | 25 samples |
+| FIR Group Delay (51 taps) | 25 samples |
 
 ## Tools and Technologies
 
@@ -92,7 +98,7 @@ FPGA-Based Real-Time Digital Signal Processing/
 The filter uses the following FIR equation:
 
 \[
-y[n] = \sum_{k=0}^{50} b[k]x[n-k]
+y[n] = \sum_{k=0}^{N-1} b[k]x[n-k]
 \]
 
 Where:
@@ -100,12 +106,28 @@ Where:
 - \(x[n]\) is the input signal.
 - \(b[k]\) represents the FIR filter coefficients.
 - \(y[n]\) is the filtered output.
+- \(N\) is the number of filter taps.
 
 The coefficients are generated in Python using SciPy's `firwin` function with a Hamming window.
 
 They are then quantized into Q1.15 fixed-point format for the VHDL implementation.
 
 The VHDL design uses a 40-bit accumulator and applies an arithmetic right shift to convert the accumulated result back to the output fixed-point format. The output is also saturated to the signed 16-bit range.
+
+### Configurable Filter Parameters
+
+The Python filter design script allows the user to select:
+
+- Number of filter taps: must be a positive odd integer.
+- Cutoff frequency: must be greater than 0 Hz and lower than the Nyquist frequency.
+
+The script validates these parameters before generating the filter coefficients.
+
+It also visualizes the frequency response and marks the selected cutoff frequency with a vertical reference line. The plot title displays the selected cutoff frequency and number of taps.
+
+The generated coefficients can then be quantized into Q1.15 fixed-point format for hardware implementation.
+
+**Note:** The interactive parameter configuration currently applies to the Python filter design script. The existing VHDL implementation and its verification workflows continue to use their established filter configuration unless the VHDL coefficient package is regenerated and the corresponding simulations are repeated.
 
 ## Verification and Testing
 
@@ -215,7 +237,8 @@ It includes the complete FIR output and a comparison between the original input 
 - Hardware resource utilization and timing closure have not been evaluated.
 - The current testbenches apply one input sample per simulation clock cycle; the simulation clock period does not represent a validated 1 kHz hardware sampling interface.
 - User-provided signals must contain one column of numerical samples.
-- The current user-input workflow uses a fixed sampling frequency of 1000 Hz and a fixed cutoff frequency of 20 Hz.
+- The existing VHDL user-input workflow uses a fixed sampling frequency of 1000 Hz and a fixed cutoff frequency of 20 Hz.
+- The interactive Python filter design script supports configurable filter taps and cutoff frequency, but these settings do not automatically update the VHDL coefficient package.
 - Input samples must fit within the signed Q2.14 representable range.
 
 ## Future Improvements
@@ -224,7 +247,8 @@ It includes the complete FIR output and a comparison between the original input 
 - Evaluate FPGA resource utilization.
 - Perform hardware timing analysis.
 - Add a configurable input-valid interface.
-- Support configurable sampling and cutoff frequencies.
+- Connect configurable Python filter parameters to automatic VHDL coefficient generation.
+- Support configurable sampling frequencies across the complete Python and VHDL workflows.
 - Test the filter with different signal frequencies and noise levels.
 - Extend the user input workflow to support additional signal formats.
 
@@ -416,9 +440,45 @@ The figure displays the complete filtered output and the delay-compensated compa
 
 **Note:** The simulation and performance results correspond to the tested configurations and input data. The user-defined workflow currently uses the same fixed FIR coefficients and sampling frequency as the original design.
 
+### Workflow C: Interactive FIR Filter Design
+
+Run the following command from the project root directory:
+
+```powershell
+python python/filter_design.py
+```
+
+The script prompts the user to enter the desired number of filter taps and cutoff frequency.
+
+Example:
+
+```text
+Enter number of filter taps (odd number): 51
+Enter cutoff frequency (Hz): 50
+```
+
+The script then:
+
+- Validates the selected number of taps.
+- Checks that the cutoff frequency is within the valid range.
+- Generates the FIR Low-Pass Filter coefficients using a Hamming window.
+- Calculates and displays the filter frequency response.
+- Marks the selected cutoff frequency on the frequency response plot.
+- Displays the selected filter parameters in the plot title.
+
+Example plot title:
+
+```text
+FIR Frequency Response (Cutoff = 50 Hz, Taps = 51)
+```
+
+Invalid configurations, such as an even number of taps or a cutoff frequency outside the valid range, are rejected with a `ValueError`.
+
 ## Project Status
 
 Functional VHDL simulation, Python fixed-point verification, noisy signal testing, and user-defined signal processing have been completed successfully.
+
+The Python filter design script also supports interactive configuration of filter taps and cutoff frequency, with parameter validation and frequency response visualization.
 
 The design has been verified through simulation; physical FPGA implementation and hardware validation remain future improvements.
 
