@@ -4,9 +4,11 @@
 
 This project implements and verifies a Finite Impulse Response (FIR) Low-Pass Filter using VHDL and Python.
 
-The main objective is to design a digital filter that reduces noise from a sampled signal while preserving the original signal components.
+The main objective is to design a digital filter that reduces noise from sampled signals while preserving the desired signal components.
 
-Python is used to generate test signals, calculate FIR coefficients, and create a fixed-point reference model. VHDL is used to implement the FIR filter and simulate its behavior using GHDL.
+Python is used to generate test signals, calculate FIR coefficients, prepare user-provided input data, and create fixed-point reference models. VHDL is used to implement the FIR filter and simulate its behavior using GHDL.
+
+The project supports both predefined test signals and user-provided signals through CSV or TXT files.
 
 ## Project Objectives
 
@@ -15,15 +17,18 @@ Python is used to generate test signals, calculate FIR coefficients, and create 
 - Convert filter coefficients into fixed-point representation.
 - Implement the FIR filter using VHDL.
 - Simulate the design using GHDL.
-- Compare VHDL output against a Python fixed-point reference.
+- Compare VHDL output against Python fixed-point reference models.
 - Evaluate filtering performance using Signal-to-Noise Ratio (SNR).
+- Support external user-provided signal samples.
+- Validate and convert input samples into fixed-point representation.
+- Visualize original and filtered user-provided signals.
 
 ## System Specifications
 
 | Parameter | Value |
 |---|---|
 | Sampling Frequency | 1000 Hz |
-| Input Signal Frequency | 5 Hz |
+| Input Signal Frequency (Original Test) | 5 Hz |
 | Filter Type | FIR Low-Pass |
 | Cutoff Frequency | 20 Hz |
 | Number of Taps | 51 |
@@ -48,24 +53,33 @@ Python is used to generate test signals, calculate FIR coefficients, and create 
 ```text
 FPGA-Based Real-Time Digital Signal Processing/
 │
+├── input/
+│   └── user_signal.csv
+│
 ├── python/
 │   ├── generate_coefficients.py
 │   ├── generate_test_signal.py
 │   ├── compare_results.py
 │   ├── compare_noisy_results.py
 │   ├── analyze_filter_performance.py
-│   └── filter_design.py
+│   ├── filter_design.py
+│   ├── prepare_user_signal.py
+│   ├── compare_user_results.py
+│   └── plot_user_results.py
+│
 ├── vhdl/
 │   ├── fir_coeff_pkg.vhd
 │   ├── fir_filter.vhd
 │   ├── fir_testbench.vhd
-│   └── fir_noisy_testbench.vhd
+│   ├── fir_noisy_testbench.vhd
+│   └── fir_user_testbench.vhd
 │
 ├── results/
 │   ├── waveforms/
 │   ├── noisy_signal_plot.png
 │   ├── input_signal_comparison.png
 │   ├── filtered_signal_comparison.png
+│   ├── user_signal_filtering.png
 │   └── verification output files
 │
 ├── README.md
@@ -95,7 +109,7 @@ The VHDL design uses a 40-bit accumulator and applies an arithmetic right shift 
 
 ## Verification and Testing
 
-The project includes two main verification tests.
+The project includes multiple verification workflows.
 
 ### 1. Impulse Response Test
 
@@ -109,12 +123,41 @@ The samples are then processed by the VHDL FIR filter.
 
 The VHDL output is compared against an independently calculated Python fixed-point reference model.
 
-### Python vs VHDL Results
+### 3. User-Defined Signal Test
+
+The project also supports processing signal samples supplied by the user through an external CSV or TXT file.
+
+The user-defined signal workflow includes:
+
+- Loading signal samples from an external file.
+- Validating input data and checking the supported amplitude range.
+- Converting floating-point samples into Q2.14 fixed-point representation.
+- Processing the samples using the VHDL FIR low-pass filter.
+- Generating the complete filtered output, including the filter tail.
+- Comparing VHDL results against a Python fixed-point reference model.
+- Generating plots to visualize the original and filtered signals.
+
+The current implementation accepts a single column of numerical samples and uses the existing filter configuration: 1000 Hz sampling frequency and 20 Hz cutoff frequency.
+
+### Python vs VHDL Results — Noisy Signal Test
 
 | Metric | Result |
 |---|---:|
 | Input Samples | 1000 |
 | Output Samples | 1050 |
+| Maximum Absolute Error | 0 |
+| Mean Squared Error | 0.0 |
+| Mismatched Samples | 0 |
+
+**Verification Result: PASS — Python and VHDL outputs match exactly.**
+
+### Python vs VHDL Results — User-Defined Signal Test
+
+| Metric | Result |
+|---|---:|
+| Input Samples | 30 |
+| Python Output Samples | 80 |
+| VHDL Output Samples | 80 |
 | Maximum Absolute Error | 0 |
 | Mean Squared Error | 0.0 |
 | Mismatched Samples | 0 |
@@ -135,26 +178,8 @@ The results show that the FIR filter improves the signal quality while preservin
 
 The comparison accounts for the 25-sample group delay of the 51-tap linear-phase FIR filter.
 
-## Results
+**Note:** These SNR results correspond to the deterministic noisy test signal and noise configuration used in the original experiment. They are not universal performance guarantees for arbitrary input signals.
 
-The `results/` directory contains generated signals, simulation outputs, and plots used to evaluate the filter.
-
-The waveform files can be inspected using GTKWave.
-
-## Limitations
-
-- The design has been functionally simulated using GHDL.
-- No physical FPGA board was used.
-- Hardware resource utilization and timing closure have not been evaluated.
-- The current testbench applies one input sample per simulation clock cycle; the simulation clock period does not represent a validated 1 kHz hardware sampling interface.
-
-## Future Improvements
-
-- Implement and test the design on a physical FPGA board.
-- Evaluate FPGA resource utilization.
-- Perform hardware timing analysis.
-- Add a configurable input-valid interface.
-- Test the filter with different signal frequencies and noise levels.
 ## Results and Visualizations
 
 ### 1. Input Signal and Noise
@@ -174,6 +199,35 @@ This figure demonstrates the FIR low-pass filter performance by comparing the fi
 This figure presents the noisy input signal used during the filtering experiment.
 
 ![Noisy Signal Output](results/noisy_signal_plot.png)
+
+### 4. User-Defined Signal Processing
+
+This figure demonstrates the filtering results for a user-provided signal.
+
+It includes the complete FIR output and a comparison between the original input and the filtered signal after compensating for the 25-sample group delay.
+
+![User Signal Filtering Results](results/user_signal_filtering.png)
+
+## Limitations
+
+- The design has been functionally simulated using GHDL.
+- No physical FPGA board was used.
+- Hardware resource utilization and timing closure have not been evaluated.
+- The current testbenches apply one input sample per simulation clock cycle; the simulation clock period does not represent a validated 1 kHz hardware sampling interface.
+- User-provided signals must contain one column of numerical samples.
+- The current user-input workflow uses a fixed sampling frequency of 1000 Hz and a fixed cutoff frequency of 20 Hz.
+- Input samples must fit within the signed Q2.14 representable range.
+
+## Future Improvements
+
+- Implement and test the design on a physical FPGA board.
+- Evaluate FPGA resource utilization.
+- Perform hardware timing analysis.
+- Add a configurable input-valid interface.
+- Support configurable sampling and cutoff frequencies.
+- Test the filter with different signal frequencies and noise levels.
+- Extend the user input workflow to support additional signal formats.
+
 ## How to Run the Project
 
 ### Prerequisites
@@ -190,7 +244,9 @@ Install the required Python libraries:
 python -m pip install -r requirements.txt
 ```
 
-### Step 1: Generate FIR Coefficients
+### Workflow A: Original Noisy Signal Test
+
+#### Step 1: Generate FIR Coefficients
 
 Run the following command from the project root directory:
 
@@ -200,7 +256,7 @@ python python/generate_coefficients.py
 
 This generates the fixed-point FIR coefficients and creates the VHDL package `vhdl/fir_coeff_pkg.vhd`.
 
-### Step 2: Generate the Test Signal
+#### Step 2: Generate the Test Signal
 
 ```powershell
 python python/generate_test_signal.py
@@ -208,7 +264,7 @@ python python/generate_test_signal.py
 
 This generates a 5 Hz sine wave, adds Gaussian noise, converts the noisy samples into Q2.14 format, and saves the input files in the `results/` directory.
 
-### Step 3: Compile and Simulate the VHDL Design
+#### Step 3: Compile and Simulate the VHDL Design
 
 Open the MSYS2 UCRT64 terminal and navigate to the project directory.
 
@@ -238,7 +294,7 @@ The simulation processes 1000 input samples and flushes the FIR filter with 50 a
 results/vhdl_noisy_output.txt
 ```
 
-### Step 4: Verify Python and VHDL Results
+#### Step 4: Verify Python and VHDL Results
 
 Return to PowerShell and run:
 
@@ -246,15 +302,13 @@ Return to PowerShell and run:
 python python/compare_noisy_results.py
 ```
 
-This compares the VHDL output against an independently calculated Python fixed-point reference model.
-
 A successful verification should report:
 
 - Maximum Absolute Error: 0
 - Mean Squared Error: 0.0
 - Mismatched Samples: 0
 
-### Step 5: Analyze Filter Performance
+#### Step 5: Analyze Filter Performance
 
 ```powershell
 python python/analyze_filter_performance.py
@@ -262,12 +316,112 @@ python python/analyze_filter_performance.py
 
 This calculates the input and output Signal-to-Noise Ratio (SNR), evaluates the filtering improvement, and generates comparison plots in the `results/` directory.
 
-**Note:** The simulation and performance results correspond to the deterministic test signal and noise configuration used in this project.
+### Workflow B: User-Defined Signal Processing
+
+#### Step 1: Prepare the Input Signal
+
+Place your signal samples in:
+
+```text
+input/user_signal.csv
+```
+
+The file should contain one numerical sample per line, without a header.
+
+Example:
+
+```text
+0.0
+0.125
+0.248
+0.362
+0.467
+0.558
+```
+
+The input signal must fit within the supported Q2.14 amplitude range.
+
+#### Step 2: Validate and Convert the Signal
+
+Run from PowerShell:
+
+```powershell
+python python/prepare_user_signal.py
+```
+
+This validates the input samples and generates:
+
+- `results/user_input_signal.txt`
+- `results/user_input_q214.txt`
+
+#### Step 3: Compile and Simulate the User Signal Testbench
+
+Open MSYS2 UCRT64 and navigate to the project directory.
+
+Compile:
+
+```bash
+ghdl -a --std=08 vhdl/fir_coeff_pkg.vhd
+ghdl -a --std=08 vhdl/fir_filter.vhd
+ghdl -a --std=08 vhdl/fir_user_testbench.vhd
+```
+
+Elaborate:
+
+```bash
+ghdl -e --std=08 fir_user_testbench
+```
+
+Run:
+
+```bash
+ghdl -r --std=08 fir_user_testbench --stop-time=2000ns
+```
+
+The testbench reads the user-provided samples, processes them through the FIR filter, and adds 50 zero samples to capture the complete filter response.
+
+The VHDL output is saved to:
+
+```text
+results/user_vhdl_output.txt
+```
+
+#### Step 4: Verify Python and VHDL Results
+
+Return to PowerShell and run:
+
+```powershell
+python python/compare_user_results.py
+```
+
+A successful verification should report:
+
+- Maximum Absolute Error: 0
+- Mean Squared Error: 0.0
+- Mismatched Samples: 0
+
+#### Step 5: Generate User Signal Plots
+
+```powershell
+python python/plot_user_results.py
+```
+
+This generates:
+
+```text
+results/user_signal_filtering.png
+```
+
+The figure displays the complete filtered output and the delay-compensated comparison between the original and filtered signals.
+
+**Note:** The simulation and performance results correspond to the tested configurations and input data. The user-defined workflow currently uses the same fixed FIR coefficients and sampling frequency as the original design.
+
 ## Project Status
 
-Functional VHDL simulation and Python fixed-point verification completed.
+Functional VHDL simulation, Python fixed-point verification, noisy signal testing, and user-defined signal processing have been completed successfully.
+
+The design has been verified through simulation; physical FPGA implementation and hardware validation remain future improvements.
+
 ## Author
 
 Noorhan Ahmed Fadil Nawwar
-
-
