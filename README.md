@@ -181,4 +181,4 @@ This figure demonstrates the FIR low-pass filter performance by comparing the fi
 
 This figure presents the noisy input signal used during the filtering experiment.
 
-![Noisy Signal Output](results/noisy_signal_output.png)
+![Noisy Signal Output](results/noisy_signal_plot.png)
